@@ -1,0 +1,670 @@
+{
+ "Board-30": {
+  "board": {
+   "n": 30,
+   "snakes": {
+    "15": 11,
+    "14": 7,
+    "22": 18
+   },
+   "ladders": {
+    "10": 23,
+    "21": 29,
+    "9": 13
+   }
+  },
+  "bfs": {
+   "rolls": 4,
+   "path": [
+    1,
+    4,
+    23,
+    24,
+    30
+   ],
+   "dice": [
+    3,
+    6,
+    1,
+    6
+   ]
+  },
+  "optimal": {
+   "moves": 5,
+   "return": 138.0
+  },
+  "random": {
+   "return": 57.655,
+   "moves": 12.069,
+   "success": 1.0
+  },
+  "algos": {
+   "Q-Learning": {
+    "train_moves_all": 5.4741,
+    "train_success_all": 1.0,
+    "train_return_all": 127.22435,
+    "train_moves_last10": 5.016,
+    "train_success_last10": 1.0,
+    "train_return_last10": 137.4545,
+    "greedy_return": [
+     138.0,
+     138.0,
+     138.0,
+     138.0,
+     138.0,
+     138.0,
+     138.0,
+     138.0,
+     138.0,
+     138.0
+    ],
+    "greedy_moves": [
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0
+    ],
+    "greedy_success": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "convergence": [
+     475,
+     875,
+     450,
+     500,
+     525,
+     425,
+     625,
+     425,
+     525,
+     425
+    ],
+    "n_reward_optimal": 10,
+    "n_bfs_length": 0
+   },
+   "SARSA": {
+    "train_moves_all": 4.72425,
+    "train_success_all": 1.0,
+    "train_return_all": 114.5635,
+    "train_moves_last10": 4.025,
+    "train_success_last10": 1.0,
+    "train_return_last10": 118.0305,
+    "greedy_return": [
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0
+    ],
+    "greedy_moves": [
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0
+    ],
+    "greedy_success": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "convergence": [
+     25,
+     50,
+     175,
+     100,
+     50,
+     100,
+     50,
+     100,
+     25,
+     125
+    ],
+    "n_reward_optimal": 0,
+    "n_bfs_length": 10
+   },
+   "Expected SARSA": {
+    "train_moves_all": 4.72,
+    "train_success_all": 1.0,
+    "train_return_all": 114.49555,
+    "train_moves_last10": 4.025,
+    "train_success_last10": 1.0,
+    "train_return_last10": 118.0365,
+    "greedy_return": [
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0,
+     118.0
+    ],
+    "greedy_moves": [
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0
+    ],
+    "greedy_success": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "convergence": [
+     25,
+     100,
+     25,
+     175,
+     25,
+     50,
+     50,
+     100,
+     25,
+     100
+    ],
+    "n_reward_optimal": 0,
+    "n_bfs_length": 10
+   }
+  }
+ },
+ "Board-50": {
+  "board": {
+   "n": 50,
+   "snakes": {
+    "10": 2,
+    "23": 3,
+    "34": 16,
+    "33": 25,
+    "48": 24
+   },
+   "ladders": {
+    "13": 35,
+    "15": 20,
+    "6": 19,
+    "29": 39,
+    "4": 27
+   }
+  },
+  "bfs": {
+   "rolls": 4,
+   "path": [
+    1,
+    27,
+    39,
+    44,
+    50
+   ],
+   "dice": [
+    3,
+    2,
+    5,
+    6
+   ]
+  },
+  "optimal": {
+   "moves": 4,
+   "return": 139.0
+  },
+  "random": {
+   "return": 44.82,
+   "moves": 20.969,
+   "success": 1.0
+  },
+  "algos": {
+   "Q-Learning": {
+    "train_moves_all": 5.413566666666667,
+    "train_success_all": 1.0,
+    "train_return_all": 132.11963333333333,
+    "train_moves_last10": 4.044666666666667,
+    "train_success_last10": 1.0,
+    "train_return_last10": 138.78933333333333,
+    "greedy_return": [
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0
+    ],
+    "greedy_moves": [
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0
+    ],
+    "greedy_success": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "convergence": [
+     125,
+     25,
+     100,
+     25,
+     25,
+     50,
+     1125,
+     25,
+     875,
+     75
+    ],
+    "n_reward_optimal": 10,
+    "n_bfs_length": 10
+   },
+   "SARSA": {
+    "train_moves_all": 5.354066666666666,
+    "train_success_all": 1.0,
+    "train_return_all": 132.22386666666668,
+    "train_moves_last10": 4.046333333333333,
+    "train_success_last10": 1.0,
+    "train_return_last10": 138.79233333333335,
+    "greedy_return": [
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0
+    ],
+    "greedy_moves": [
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0
+    ],
+    "greedy_success": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "convergence": [
+     150,
+     150,
+     50,
+     50,
+     25,
+     25,
+     175,
+     975,
+     150,
+     50
+    ],
+    "n_reward_optimal": 10,
+    "n_bfs_length": 10
+   },
+   "Expected SARSA": {
+    "train_moves_all": 5.337666666666666,
+    "train_success_all": 1.0,
+    "train_return_all": 132.29596666666666,
+    "train_moves_last10": 4.047,
+    "train_success_last10": 1.0,
+    "train_return_last10": 138.71966666666665,
+    "greedy_return": [
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0,
+     139.0
+    ],
+    "greedy_moves": [
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0
+    ],
+    "greedy_success": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "convergence": [
+     25,
+     125,
+     100,
+     25,
+     25,
+     50,
+     175,
+     25,
+     200,
+     100
+    ],
+    "n_reward_optimal": 10,
+    "n_bfs_length": 10
+   }
+  }
+ },
+ "Board-100": {
+  "board": {
+   "n": 100,
+   "snakes": {
+    "32": 18,
+    "73": 56,
+    "83": 62,
+    "67": 24,
+    "76": 28,
+    "88": 70,
+    "85": 54,
+    "41": 7
+   },
+   "ladders": {
+    "86": 91,
+    "46": 60,
+    "75": 87,
+    "4": 29,
+    "69": 84,
+    "37": 64,
+    "10": 25,
+    "21": 68
+   }
+  },
+  "bfs": {
+   "rolls": 7,
+   "path": [
+    1,
+    29,
+    31,
+    64,
+    84,
+    91,
+    94,
+    100
+   ],
+   "dice": [
+    3,
+    2,
+    6,
+    5,
+    2,
+    3,
+    6
+   ]
+  },
+  "optimal": {
+   "moves": 7,
+   "return": 178.0
+  },
+  "random": {
+   "return": 26.852,
+   "moves": 41.881,
+   "success": 1.0
+  },
+  "algos": {
+   "Q-Learning": {
+    "train_moves_all": 9.38244,
+    "train_success_all": 1.0,
+    "train_return_all": 167.19504,
+    "train_moves_last10": 7.0682,
+    "train_success_last10": 1.0,
+    "train_return_last10": 177.7148,
+    "greedy_return": [
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0
+    ],
+    "greedy_moves": [
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0
+    ],
+    "greedy_success": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "convergence": [
+     25,
+     25,
+     25,
+     25,
+     800,
+     25,
+     25,
+     25,
+     450,
+     25
+    ],
+    "n_reward_optimal": 10,
+    "n_bfs_length": 10
+   },
+   "SARSA": {
+    "train_moves_all": 9.28184,
+    "train_success_all": 1.0,
+    "train_return_all": 167.48246,
+    "train_moves_last10": 7.051,
+    "train_success_last10": 1.0,
+    "train_return_last10": 177.66,
+    "greedy_return": [
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0
+    ],
+    "greedy_moves": [
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0
+    ],
+    "greedy_success": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "convergence": [
+     50,
+     1500,
+     25,
+     25,
+     50,
+     25,
+     1775,
+     75,
+     50,
+     25
+    ],
+    "n_reward_optimal": 10,
+    "n_bfs_length": 10
+   },
+   "Expected SARSA": {
+    "train_moves_all": 9.3036,
+    "train_success_all": 1.0,
+    "train_return_all": 167.49744,
+    "train_moves_last10": 7.066,
+    "train_success_last10": 1.0,
+    "train_return_last10": 177.7214,
+    "greedy_return": [
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0,
+     178.0
+    ],
+    "greedy_moves": [
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0
+    ],
+    "greedy_success": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "convergence": [
+     25,
+     25,
+     25,
+     25,
+     50,
+     25,
+     25,
+     25,
+     25,
+     25
+    ],
+    "n_reward_optimal": 10,
+    "n_bfs_length": 10
+   }
+  }
+ }
+}
