@@ -14,7 +14,7 @@ REF = "#52514e"   # reference lines (BFS / optimal) in secondary ink
 
 plt.rcParams.update({
     "figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb",
-    "axes.edgecolor": "#b9b8b2", "axes.grid": True, "grid.color": "#e6e5e0",
+    "axes.edgecolor": "#b9b8b2", "axes.grid": True, "axes.axisbelow": True, "grid.color": "#e6e5e0",
     "grid.linewidth": 0.8, "axes.spines.top": False, "axes.spines.right": False,
     "axes.labelcolor": "#0b0b0b", "xtick.color": "#52514e", "ytick.color": "#52514e",
     "font.size": 10, "axes.titlesize": 11, "axes.titleweight": "bold",

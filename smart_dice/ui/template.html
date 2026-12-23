@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Dice game</title>
+<meta name="claude:search" content="A snakes and ladders board where trained reinforcement learning agents choose the dice. Watch them play three boards, slide back through their training, see the value they give each dice, or race against one yourself.">
+<style>
+:root{color-scheme:light;--ink:#1c1b3a;--mute:#56557a;--sun:#ffcf33;--blue:#2457d6;--pink:#d42a6e;--line:#d9d8e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sun);color:var(--ink);font:16px/1.45 "Trebuchet MS","Segoe UI",sans-serif;overflow-x:clip}
+header,main{max-width:1280px;margin:auto;padding:16px max(16px,2vw)}
+header{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding-bottom:0}
+h1{font-size:34px;line-height:1.05;margin:0}
+h2{font-size:17px;margin:0 0 8px}
+p{margin:0}
+button,select{font:inherit;color:inherit;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:6px 14px;cursor:pointer}
+button:hover:not(:disabled){background:#fff3c4}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+nav,.row,.seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[aria-pressed=true],#play{background:var(--ink);color:#fff}
+[aria-pressed=true]:hover:not(:disabled),#play:hover:not(:disabled){background:#35346a}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+#board{display:block;width:100%;max-height:calc(100vh - 250px);min-height:280px;background:var(--ink);border-radius:16px;padding:8px}
+aside{background:#fff;border-radius:16px;padding:18px;display:grid;gap:16px}
+.ctl{margin-top:12px}
+.ctl label{display:flex;gap:8px;align-items:center;min-height:44px}
+input[type=range]{width:110px;accent-color:var(--ink)}input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+#opts{display:grid;gap:10px}#opts .seg{gap:6px}#opts span{flex:0 0 100%;font-size:14px;color:var(--mute)}
+#opts button{padding:4px 11px;font-size:15px}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#stats b{display:block;font-size:28px;line-height:1.1}#stats div{font-size:14px;color:var(--mute)}#stats b{color:var(--ink)}
+.q{display:grid;grid-template-columns:30px 1fr 62px;gap:10px;align-items:center;height:32px}
+.q i{display:block;height:16px;border-radius:0 4px 4px 0;background:#b9c4e6;min-width:3px}
+.q.best i{background:var(--blue)}.q.best{font-weight:bold}
+.q u{text-decoration:none;text-align:right;font-variant-numeric:tabular-nums}
+.die{display:block;width:28px;height:28px}
+#hand{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+#hand button{padding:4px;width:52px;height:52px;display:grid;place-items:center}#hand .die{width:38px;height:38px}
+#say{min-height:28px;margin-top:12px;font-size:18px;font-weight:bold}
+#log{max-height:190px;overflow:auto;margin:0;padding:0;list-style:none;font-size:15px;font-variant-numeric:tabular-nums}
+#log li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line)}
+.note{color:var(--mute);font-size:14px}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}#board{max-height:none;min-height:0}}
+</style></head><body>
+<header><h1>Smart Dice</h1><nav id="tabs" aria-label="Examples"></nav></header>
+<main>
+<section>
+  <svg id="board" role="img" aria-label="Game board"></svg>
+  <p id="say" aria-live="polite"></p>
+  <div id="hand"></div>
+  <div class="row ctl" id="ctl">
+    <button id="play">Play</button><button id="step">One move</button><button id="skip">Skip to end</button><button id="again">New game</button>
+    <label>Speed <input id="speed" type="range" min="1" max="10" value="5"></label>
+    <label><input id="hints" type="checkbox"> Best dice on every square</label>
+  </div>
+</section>
+<aside>
+  <p id="about"></p>
+  <div id="opts"></div>
+  <div id="stats"></div>
+  <div><h2 id="qh"></h2><div id="qs"></div><p class="note" id="qn"></p></div>
+  <div><h2>Moves so far</h2><ol id="log"></ol></div>
+</aside>
+</main>
+<script>
+const DATA=/*DATA*/null;
+/* ---------- game rules: the same as dicerl/env.py and experiments/multiplayer.py ---------- */
+const BRIEF={goal:100,ladder:20,normal:-1,snake:-20,invalid:-10};
+function applyDice(b,R,pos,shield,d){
+  const t=pos+d;
+  if(t>b.n)return{pos,shield,r:R.invalid,ev:'invalid',via:pos};
+  let r=R.normal,ev='normal',p=t;
+  if(b.ladders[t]){p=b.ladders[t];r=R.ladder;ev='ladder'}
+  else if(b.snakes[t]){if(shield){shield=0;ev='shielded'}else{p=b.snakes[t];r=R.snake;ev='snake'}}
+  if(p===b.n){r=R.goal;ev='goal'}
+  return{pos:p,shield,r,ev,via:t};
+}
+const row=(Q,s)=>Q.slice(s*6,s*6+6);
+const rand=n=>Math.floor(Math.random()*n);
+function greedy(q){const m=Math.max(...q),k=[];q.forEach((v,i)=>v===m&&k.push(i));return k[rand(k.length)]+1}
+const slip=(d,p)=>Math.random()<p?rand(6)+1:d;
+const land=(b,p,d)=>applyDice(b,BRIEF,p,0,d).pos;
+function ruleDice(b,p){let best=1;for(let d=2;d<7;d++)if(land(b,p,d)>land(b,p,best))best=d;return best}
+/* one turn of the race; who = 'me' (agent) or 'opp' */
+function raceTurn(b,g,who,d){
+  const other=who==='me'?'opp':'me',m=applyDice(b,BRIEF,g[who],0,d);
+  g[who]=m.pos;m.bump=g[who]===g[other]&&g[who]!==1;if(m.bump)g[other]=1;
+  if(who==='me')g.t++;
+  g.over=g[who]===b.n?who:(who==='opp'&&g.t>=4*b.n?'draw':'');
+  g.turn=other;return m;
+}
+function simulateRace(games){
+  const b=DATA.boards[30],Q=DATA.Q.race[0];let w=0;
+  for(let i=0;i<games;i++){
+    const g={me:1,opp:1,t:0,turn:rand(2)?'me':'opp',over:''};
+    while(!g.over){const d=g.turn==='me'?greedy(row(Q,g.me*(b.n+1)+g.opp)):ruleDice(b,g.opp);raceTurn(b,g,g.turn,slip(d,DATA.slip))}
+    w+=g.over==='me';
+  }
+  return w/games;
+}
+/* ---------- examples ---------- */
+const boards=[['30','30 squares'],['50','50 squares'],['100','100 squares']];
+const EX={
+  core:{tab:'Trained agent',about:'The agent chooses its own dice. Move the training back to see how it played before it had learned.',
+    opts:()=>[['board','Board',boards],['algo','Algorithm',['Q-Learning','SARSA','Expected SARSA'].map(a=>[a,a])],
+      ['stage','Training games played',[...DATA.stages,DATA.episodes[C.board]].map((e,i)=>[i,e.toLocaleString('en')])]]},
+  shield:{tab:'Slippery dice and shield',about:'3 times in 10 the chosen dice is replaced by a random roll. One shield blocks the first snake, and the agent knows whether it still has it.',
+    opts:()=>[['board','Board',boards]]},
+  loop:{tab:'Reward loophole',about:'On this board, squares 8, 15 and 4 form a loop worth +20 a lap. Trained on the project’s reward, the agent farms it and never finishes. With only −1 per move, it wins.',
+    opts:()=>[['reward','Reward used in training',[['brief','Project reward'],['step','−1 per move']]]]},
+  race:{tab:'Race',about:'Two players take turns with slippery dice (3 in 10 rolls are random). Landing on the other player sends them back to square 1.',
+    opts:()=>[['rival','Agent plays against',[['you','You'],['rule','Rule-based player']]]]}};
+const C={ex:'core',board:'30',algo:'Q-Learning',stage:4,reward:'brief',rival:'you'};
+const $=id=>document.getElementById(id);
+const B=()=>DATA.boards[C.ex==='loop'?'loop':C.ex==='race'?'30':C.board];
+const table=()=>C.ex==='core'?DATA.Q[`core/${C.board}/${C.algo}`][C.stage]:C.ex==='shield'?DATA.Q['shield/'+C.board][0]:C.ex==='loop'?DATA.Q['loop/'+C.reward][0]:DATA.Q.race[0];
+const stateOf=(p=G.me)=>C.ex==='race'?p*(B().n+1)+G.opp:p+(C.ex==='shield'?(B().n+1)*G.shield:0);
+const wins={me:0,opp:0};
+let G,gen=0,busy=false,playing=false;
+/* ---------- drawing ---------- */
+const cols=()=>B().n===30?6:10,rows=()=>B().n/cols();
+function xy(s){const c=cols(),r=Math.floor((s-1)/c),k=(s-1)%c;return[(r%2?c-1-k:k)*100+50,(rows()-1-r)*100+50]}
+function die(n){const P={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];
+  return `<svg class="die" viewBox="0 0 40 40" role="img" aria-label="${n}"><rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="#fff" stroke="#1c1b3a" stroke-width="3"/>${P.map(i=>`<circle cx="${10+i%3*10}" cy="${10+Math.floor(i/3)*10}" r="3.6" fill="#1c1b3a"/>`).join('')}</svg>`}
+function snakePts(a,b){const[x1,y1]=xy(a),[x2,y2]=xy(b),L=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/L,ny=(x2-x1)/L,w=Math.max(1,Math.round(L/190)),o=[];
+  for(let i=0;i<=60;i++){const t=i/60,k=Math.sin(t*w*2*Math.PI)*24*Math.sin(Math.PI*Math.min(1,t*1.15+.0));o.push([x1+(x2-x1)*t+nx*k,y1+(y2-y1)*t+ny*k])}return o}
+function drawBoard(){
+  const b=B(),c=cols();let h='';
+  for(let s=1;s<=b.n;s++){const[x,y]=xy(s),odd=(Math.round((x+y)/100))%2;
+    h+=`<rect id="s${s}" x="${x-49}" y="${y-49}" width="98" height="98" rx="8" fill="${s===b.n?'#ffcf33':odd?'#fff':'#d8ecf8'}"/>`;
+    if(s===b.n)h+=`<path d="M${x-12} ${y+34}v-56l40 15-36 15" fill="#d42a6e" stroke="#1c1b3a" stroke-width="5" stroke-linejoin="round"/>`;
+    if(s===1)h+=`<text x="${x}" y="${y+40}" text-anchor="middle" font-size="20" fill="#56557a">Start</text>`}
+  for(const[a,z]of Object.entries(b.ladders)){const[x1,y1]=xy(+a),[x2,y2]=xy(z),L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy*13,ny=ux*13;let l='';
+    const n=Math.round(L/26);for(let i=1;i<n;i++){const t=i/n*L;l+=`M${x1+ux*t+nx} ${y1+uy*t+ny}L${x1+ux*t-nx} ${y1+uy*t-ny}`}
+    const rails=`M${x1+nx} ${y1+ny}L${x2+nx} ${y2+ny}M${x1-nx} ${y1-ny}L${x2-nx} ${y2-ny}`;
+    h+=`<g fill="none" stroke-linecap="round"><path d="${l}" stroke="#8a4b08" stroke-width="6"/><path d="${rails}" stroke="#8a4b08" stroke-width="11"/><path d="${rails}" stroke="#f08c1a" stroke-width="6"/></g>`}
+  const skins=['#2e9e5b','#7a45c9','#c93a3a','#1489a6'];let k=0;
+  for(const[a,z]of Object.entries(b.snakes)){const P=snakePts(+a,z),d='M'+P.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L'),f=skins[k++%4],[x,y]=P[0],[x3,y3]=P[3],an=Math.atan2(y-y3,x-x3)*180/Math.PI;
+    h+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#1c1b3a" stroke-width="20"/><path d="${d}" stroke="${f}" stroke-width="14"/><path d="${d}" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-dasharray="1 16"/></g>
+    <g transform="translate(${x} ${y}) rotate(${an})"><path d="M18 0h13m0 0l7-5m-7 5l7 5" stroke="#d42a6e" stroke-width="3.5" fill="none"/><ellipse rx="22" ry="16" fill="${f}" stroke="#1c1b3a" stroke-width="3.5"/><circle cx="7" cy="-7" r="4.5" fill="#fff"/><circle cx="7" cy="7" r="4.5" fill="#fff"/><circle cx="8.5" cy="-7" r="2.2"/><circle cx="8.5" cy="7" r="2.2"/></g>`}
+  const pawn=(id,f)=>`<g id="${id}"><ellipse cy="27" rx="24" ry="8" fill="#1c1b3a" opacity=".3"/><path d="M-21 25C-19 8-9 6-8-6H8C9 6 19 8 21 25Z" fill="${f}" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cy="-15" r="15" fill="${f}" stroke="#fff" stroke-width="4"/>${id==='me'?'<circle id="aura" cy="2" r="40" fill="none" stroke="#1489a6" stroke-width="6" stroke-dasharray="9 6"/>':''}</g>`;
+  for(let s=1;s<=b.n;s++){const[x,y]=xy(s);h+=`<text x="${x-43}" y="${y-24}" font-size="23" font-weight="bold" fill="#1c1b3a" stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">${s}</text>`}
+  h+='<g id="tips"></g>'+(C.ex==='race'?pawn('opp','#d42a6e'):'')+pawn('me','#2457d6');
+  $('board').setAttribute('viewBox',`0 0 ${c*100} ${rows()*100}`);$('board').innerHTML=h;
+}
+function place(who,x,y){const both=C.ex==='race'&&G.me===G.opp;$(who).setAttribute('transform',`translate(${x+(both?(who==='me'?-20:20):0)} ${y})`)}
+function paint(){
+  const b=B(),race=C.ex==='race',q=row(table(),stateOf()),max=Math.max(...q),min=Math.min(...q),blank=max===min;
+  place('me',...xy(G.me));if(race)place('opp',...xy(G.opp));
+  $('aura').style.display=G.shield?'':'none';
+  for(let s=1;s<=b.n;s++){const e=$('s'+s);e.setAttribute('stroke',G.seen.has(s)?'#2457d6':'none');e.setAttribute('stroke-width',5)}
+  const cell=(l,v)=>`<div>${l}<b>${v}</b></div>`;
+  $('stats').innerHTML=race?cell('Agent on',G.me)+cell(C.rival==='you'?'You on':'Rival on',G.opp)+cell(C.rival==='you'?'Wins, agent–you':'Wins, agent–rival',`${wins.me}–${wins.opp}`)
+    :cell('Square',G.me)+cell('Moves',G.t)+cell('Score',G.score);
+  $('qh').textContent=G.over?'What the agent thinks':`What the agent thinks on square ${G.me}`;
+  $('qs').innerHTML=G.over?'':q.map((v,i)=>`<div class="q${v===max&&!blank?' best':''}">${die(i+1)}<i style="width:${blank?0:Math.max(2,(v-min)/(max-min)*100)}%"></i><u>${v.toFixed(1)}</u></div>`).join('');
+  $('qn').textContent=G.over?'The game is over.':blank?'It has learned nothing here yet, so it picks at random.':race?'Its estimate of the final result for each dice: near 100 means it expects to win.':'The Q-values: the score it expects from here for each dice. It picks the highest.';
+  $('log').innerHTML=G.log.slice(-60).reverse().map(l=>`<li><span>${l[0]}</span><b>${l[1]}</b></li>`).join('')||'<li class="note">None yet</li>';
+  let t='';if($('hints').checked)for(let s=1;s<b.n;s++){if(b.ladders[s]||b.snakes[s]&&C.ex!=='shield')continue;const r=row(table(),stateOf(s)),m=Math.max(...r);if(m===Math.min(...r))continue;const[x,y]=xy(s);
+    t+=`<circle cx="${x+30}" cy="${y-30}" r="16" fill="#2457d6"/><text x="${x+30}" y="${y-23}" text-anchor="middle" font-size="21" font-weight="bold" fill="#fff">${r.indexOf(m)+1}</text>`}
+  $('tips').innerHTML=t;
+  const you=race&&C.rival==='you',off=!!G.over;
+  $('hand').style.display=you?'flex':'none';$('hand').querySelectorAll('button').forEach(e=>e.disabled=off||busy||G.turn!=='opp');
+  for(const i of['play','step','skip'])$(i).hidden=you;$('sim')&&($('sim').hidden=!(race&&!you));
+  $('play').textContent=playing?'Pause':'Play';$('play').disabled=$('step').disabled=$('skip').disabled=off;if(busy&&!playing)$('step').disabled=true;
+}
+const say=t=>$('say').textContent=t;
+/* ---------- playing ---------- */
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const beat=()=>900/Math.pow(1.45,$('speed').value-1);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function glide(who,pts,ms,id){const t0=performance.now();if(!still)for(;;){const t=(performance.now()-t0)/ms;if(t>=1||id!==gen)break;const f=t*(pts.length-1),i=Math.floor(f),u=f-i,a=pts[i],b=pts[i+1];place(who,a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u);await sleep(15)}
+  if(id===gen)place(who,...pts[pts.length-1])}
+/* choose and apply one move; returns what happened */
+function decide(pick){
+  const b=B(),race=C.ex==='race',who=race?G.turn:'me',from=G[who];
+  const want=pick||(who==='me'?greedy(row(table(),stateOf())):ruleDice(b,G.opp));
+  const d=race||C.ex==='shield'?slip(want,DATA.slip):want;
+  let m;
+  if(race)m=raceTurn(b,G,who,d);
+  else{m=applyDice(b,BRIEF,G.me,G.shield,d);G.me=m.pos;G.shield=m.shield;G.t++;G.score+=m.r;G.over=m.ev==='goal'?'me':G.t>=4*b.n?'limit':''}
+  if(who==='me'){G.seen.add(m.via);G.seen.add(m.pos)}
+  const name=race?(who==='me'?'Agent':C.rival==='you'?'You':'Rival')+': ':'';
+  const what={ladder:', ladder',snake:', snake',shielded:', shield used',invalid:', too far, stays',goal:''}[m.ev]||'';
+  G.log.push([`${name}${from} → ${m.pos} with ${d}${d!==want?` (chose ${want})`:''}${what}${m.bump?', bump!':''}`,race?'':(m.r>0?'+':'−')+Math.abs(m.r)]);
+  if(race&&(G.over==='me'||G.over==='opp'))wins[G.over]++;
+  return{...m,who,from,want,d,name};
+}
+function verdict(){
+  const b=B();
+  if(C.ex==='race')return G.over==='draw'?'No winner: the turn limit was reached.':G.over==='me'?'The agent wins the race.':C.rival==='you'?'You win the race!':'The rule-based player wins the race.';
+  if(G.over==='limit')return`Stopped after ${G.t} moves without reaching square ${b.n}. Score ${G.score}.`;
+  return`Reached square ${b.n} in ${G.t} moves with a score of ${G.score}.${C.ex==='shield'?'':` The shortest possible game is ${b.bfs} moves.`}`;
+}
+const ready=()=>C.ex==='race'?(G.turn==='me'?'The agent goes first.':C.rival==='you'?'You go first. Pick a dice.':'The rule-based player goes first.'):'Press Play to watch the agent.';
+async function move(pick){
+  const id=gen,b=B();busy=true;$('hand').querySelectorAll('button').forEach(e=>e.disabled=true);if(!playing)$('step').disabled=true;
+  const m=decide(pick),who=m.name?m.name.slice(0,-2):'The agent',ms=beat(),opp=m.who==='me'?'opp':'me';
+  const pr=who==='You'?'You pick':who+' picks';
+  say(`${pr} ${m.want}${m.d!==m.want?`, but the dice slips to ${m.d}`:''}.${m.ev==='invalid'?' Too far, so no move.':''}`);
+  await sleep(ms*(m.d!==m.want?1.3:.7));if(id!==gen)return;
+  if(m.ev!=='invalid'){
+    const pts=[];for(let s=m.from;s<=m.via;s++)pts.push(xy(s));
+    await glide(m.who,pts,ms*.28*(pts.length-1),id);if(id!==gen)return;
+    if(m.pos!==m.via){say(m.pos>m.via?`Ladder! Up to ${m.pos}.`:`Snake! Down to ${m.pos}.`);await glide(m.who,m.pos>m.via?[xy(m.via),xy(m.pos)]:snakePts(m.via,m.pos),ms*1.1,id);if(id!==gen)return}
+    else if(m.ev==='shielded'){say('Snake, but the shield blocks it.');await sleep(ms);if(id!==gen)return}
+    if(m.bump){say(`${who} landed on the other player, who goes back to 1.`);await glide(opp,[xy(m.pos),xy(1)],ms*1.1,id);if(id!==gen)return}
+  }
+  busy=false;if(G.over){playing=false;say(verdict())}
+  else if(C.ex==='race'&&C.rival==='you'&&G.turn==='opp')say('Your turn. Pick a dice.');
+  paint();await sleep(ms*.6);
+}
+let loop=0;
+async function run(){const id=gen,me=++loop;while(playing&&id===gen&&me===loop&&!G.over)await move()}
+async function agentTurn(){const id=gen;if(C.ex==='race'&&C.rival==='you'&&G.turn==='me'&&!G.over){busy=true;paint();await sleep(beat());if(id===gen)await move()}}
+async function pick(d){if(busy||G.over||G.turn!=='opp')return;const id=gen;await move(d);if(id===gen)agentTurn()}
+function reset(){
+  gen++;busy=playing=false;
+  G={me:1,opp:1,t:0,score:0,shield:C.ex==='shield'?1:0,over:'',turn:C.ex==='race'&&rand(2)?'opp':'me',log:[],seen:new Set([1])};
+  drawBoard();say(ready());paint();agentTurn();
+}
+function menus(){
+  $('tabs').innerHTML=Object.entries(EX).map(([k,e])=>`<button data-k="ex" data-v="${k}" aria-pressed="${C.ex===k}">${e.tab}</button>`).join('');
+  $('about').textContent=EX[C.ex].about;
+  $('opts').innerHTML=EX[C.ex].opts().map(([k,l,v])=>`<div class="seg" role="group" aria-label="${l}"><span>${l}</span>${v.map(([x,t])=>`<button data-k="${k}" data-v="${x}" aria-pressed="${String(C[k])===String(x)}">${t}</button>`).join('')}</div>`).join('')+(C.ex==='race'?'<button id="sim">Simulate 1,000 races</button>':'');
+  if($('sim'))$('sim').onclick=()=>{gen++;busy=playing=false;const w=simulateRace(1000);paint();say(`The agent won ${(w*100).toFixed(1)}% of 1,000 races against the rule-based player.`)};
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t)return;const{k,v}=t.dataset;C[k]=k==='stage'?+v:v;if(k==='rival')wins.me=wins.opp=0;menus();reset();document.querySelector(`[data-k="${k}"][data-v="${v}"]`).focus()});
+$('hand').innerHTML=[1,2,3,4,5,6].map(d=>`<button aria-label="Pick ${d}">${die(d)}</button>`).join('');
+[...$('hand').children].forEach((e,i)=>e.onclick=()=>pick(i+1));
+$('play').onclick=()=>{playing=!playing;if(playing&&!busy)run();else if(playing){const id=gen;(async()=>{while(busy&&id===gen)await sleep(30);if(id===gen)run()})()}paint()};
+$('step').onclick=()=>{if(!busy&&!G.over)move()};
+$('skip').onclick=()=>{gen++;busy=playing=false;while(!G.over)decide();say(verdict());paint()};
+$('again').onclick=reset;$('hints').onchange=paint;
+addEventListener('keydown',e=>{if(C.ex==='race'&&C.rival==='you'){if(e.key>='1'&&e.key<='6')pick(+e.key)}
+  else if(e.target===document.body&&e.key===' '){e.preventDefault();$('play').click()}
+  else if(e.target.id!=='speed'&&e.key==='ArrowRight')$('step').click()});
+menus();reset();
+</script></body></html>

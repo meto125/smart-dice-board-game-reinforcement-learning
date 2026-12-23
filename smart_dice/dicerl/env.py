@@ -73,6 +73,7 @@ class DiceBoardEnv:
                  seed: int | None = None, potential=None, gamma_shaping: float = 0.99):
         # potential: optional f(square) -> float. Adds F = gamma*phi(s') - phi(s)
         # (Ng et al. 1999): changes learning speed but provably not the optimal policy.
+        # The guarantee needs phi(terminal) = 0, so the goal move also pays F = -phi(s).
         self.potential, self.gamma_shaping = potential, gamma_shaping
         self.board = board
         self.rewards = rewards or Rewards()
@@ -120,8 +121,9 @@ class DiceBoardEnv:
         old = self.pos
         self.pos, self.shield_left, reward, event = apply_dice(
             self.board, self.rewards, self.pos, self.shield_left, dice)
-        if self.potential is not None and event != "goal":   # potential-based shaping
-            reward += self.gamma_shaping * self.potential(self.pos) - self.potential(old)
+        if self.potential is not None:         # potential-based shaping, with phi(goal) = 0
+            phi_new = 0.0 if event == "goal" else self.potential(self.pos)
+            reward += self.gamma_shaping * phi_new - self.potential(old)
         done = event == "goal"
         truncated = (not done) and self.t >= self.max_steps
         return self.state(), reward, done or truncated, StepInfo(event, dice, truncated)

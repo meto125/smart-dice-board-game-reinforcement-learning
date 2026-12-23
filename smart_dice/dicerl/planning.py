@@ -135,6 +135,39 @@ def reward_exploitable(board: Board, rewards: Rewards, gamma: float = 0.99) -> b
     return not greedy_rollout(board, rewards, Q)[0]
 
 
+def greedy_pi(Q: np.ndarray) -> np.ndarray:
+    """Deterministic greedy policy as a matrix pi[s, a] of probabilities."""
+    pi = np.zeros_like(Q)
+    pi[np.arange(len(Q)), Q.argmax(axis=1)] = 1.0
+    return pi
+
+
+def policy_performance(board: Board, rewards: Rewards, pi: np.ndarray,
+                       horizon: int | None = None, **model_kw) -> dict:
+    """Exact performance of a fixed policy pi[s, a], from the start square.
+
+    Pushes the probability distribution over states forward one move at a time
+    until the step limit (4N, as in the environment), so there is no sampling
+    noise. Returns win probability, expected moves (a lost game counts as
+    ``horizon`` moves), expected undiscounted return and expected snake slides.
+    """
+    prob, nxt, rew, term = _model_arrays(board, rewards, **model_kw)
+    n_states, horizon = len(prob), horizon or 4 * board.n
+    w = pi[:, :, None] * prob                              # P(action, dice | state)
+    T = np.zeros((n_states, n_states))
+    s_idx = np.broadcast_to(np.arange(n_states)[:, None, None], w.shape)
+    np.add.at(T, (s_idx[~term], nxt[~term]), w[~term])
+    r_s, win_s = (w * rew).sum((1, 2)), (w * term).sum((1, 2))
+    snake_s = (w * (rew == rewards.snake)).sum((1, 2))
+    d = np.zeros(n_states)
+    d[1 + (board.n + 1) * int(model_kw.get("shield", False))] = 1.0
+    win = moves = ret = snakes = 0.0
+    for _ in range(horizon):
+        moves += d.sum(); ret += d @ r_s; win += d @ win_s; snakes += d @ snake_s
+        d = d @ T
+    return {"win": float(win), "moves": float(moves), "return": float(ret), "snakes": float(snakes)}
+
+
 def expected_rolls_random_dice(board: Board) -> np.ndarray:
     """Exact expected number of rolls to finish when dice are random and
     overshooting means staying put (absorbing Markov chain, solved linearly)."""

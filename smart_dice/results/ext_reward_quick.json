@@ -1,0 +1,344 @@
+[
+ {
+  "board": "Board-30",
+  "variant": "Brief's reward",
+  "bfs": 4,
+  "optimum_finishes": true,
+  "optimum_moves": 5.0,
+  "won": [
+   true,
+   true
+  ],
+  "final_moves": [
+   4.0,
+   4.0
+  ],
+  "settled": [
+   50,
+   50
+  ],
+  "example_path": [
+   1,
+   7,
+   23,
+   29,
+   30
+  ]
+ },
+ {
+  "board": "Board-30",
+  "variant": "Step-only",
+  "bfs": 4,
+  "optimum_finishes": true,
+  "optimum_moves": 4.0,
+  "won": [
+   true,
+   true
+  ],
+  "final_moves": [
+   4.0,
+   4.0
+  ],
+  "settled": [
+   25,
+   25
+  ],
+  "example_path": [
+   1,
+   7,
+   23,
+   29,
+   30
+  ]
+ },
+ {
+  "board": "Board-30",
+  "variant": "Brief + shaping",
+  "bfs": 4,
+  "optimum_finishes": true,
+  "optimum_moves": 5.0,
+  "won": [
+   true,
+   true
+  ],
+  "final_moves": [
+   5.0,
+   4.0
+  ],
+  "settled": [
+   25,
+   25
+  ],
+  "example_path": [
+   1,
+   7,
+   13,
+   19,
+   29,
+   30
+  ]
+ },
+ {
+  "board": "Board-30",
+  "variant": "Brief + naive bonus",
+  "bfs": 4,
+  "optimum_finishes": false,
+  "optimum_moves": 120.0,
+  "won": [
+   true,
+   true
+  ],
+  "final_moves": [
+   4.0,
+   4.0
+  ],
+  "settled": [
+   25,
+   25
+  ],
+  "example_path": [
+   1,
+   7,
+   23,
+   29,
+   30
+  ]
+ },
+ {
+  "board": "Board-100",
+  "variant": "Brief's reward",
+  "bfs": 7,
+  "optimum_finishes": true,
+  "optimum_moves": 7.0,
+  "won": [
+   true,
+   true
+  ],
+  "final_moves": [
+   7.0,
+   7.0
+  ],
+  "settled": [
+   25,
+   25
+  ],
+  "example_path": [
+   1,
+   29,
+   33,
+   64,
+   84,
+   91,
+   94,
+   100
+  ]
+ },
+ {
+  "board": "Board-100",
+  "variant": "Step-only",
+  "bfs": 7,
+  "optimum_finishes": true,
+  "optimum_moves": 7.0,
+  "won": [
+   true,
+   true
+  ],
+  "final_moves": [
+   7.0,
+   7.0
+  ],
+  "settled": [
+   125,
+   100
+  ],
+  "example_path": [
+   1,
+   29,
+   35,
+   64,
+   84,
+   90,
+   95,
+   100
+  ]
+ },
+ {
+  "board": "Board-100",
+  "variant": "Brief + shaping",
+  "bfs": 7,
+  "optimum_finishes": true,
+  "optimum_moves": 7.0,
+  "won": [
+   false,
+   false
+  ],
+  "final_moves": [
+   400.0,
+   400.0
+  ],
+  "settled": [
+   500,
+   500
+  ],
+  "example_path": [
+   1,
+   29,
+   33,
+   64,
+   84,
+   87,
+   70,
+   87,
+   70,
+   87,
+   70,
+   87,
+   70,
+   87,
+   70,
+   87,
+   70,
+   87,
+   70,
+   87,
+   70,
+   87,
+   70,
+   87,
+   70
+  ]
+ },
+ {
+  "board": "Board-100",
+  "variant": "Brief + naive bonus",
+  "bfs": 7,
+  "optimum_finishes": false,
+  "optimum_moves": 400.0,
+  "won": [
+   true,
+   true
+  ],
+  "final_moves": [
+   7.0,
+   7.0
+  ],
+  "settled": [
+   25,
+   25
+  ],
+  "example_path": [
+   1,
+   29,
+   34,
+   64,
+   84,
+   91,
+   95,
+   100
+  ]
+ },
+ {
+  "board": "Board-30-loopy",
+  "variant": "Brief's reward",
+  "bfs": 4,
+  "optimum_finishes": false,
+  "optimum_moves": 120.0,
+  "won": [
+   true,
+   true
+  ],
+  "final_moves": [
+   4.0,
+   4.0
+  ],
+  "settled": [
+   25,
+   25
+  ],
+  "example_path": [
+   1,
+   8,
+   23,
+   29,
+   30
+  ]
+ },
+ {
+  "board": "Board-30-loopy",
+  "variant": "Step-only",
+  "bfs": 4,
+  "optimum_finishes": true,
+  "optimum_moves": 4.0,
+  "won": [
+   true,
+   true
+  ],
+  "final_moves": [
+   4.0,
+   4.0
+  ],
+  "settled": [
+   25,
+   25
+  ],
+  "example_path": [
+   1,
+   8,
+   23,
+   29,
+   30
+  ]
+ },
+ {
+  "board": "Board-30-loopy",
+  "variant": "Brief + shaping",
+  "bfs": 4,
+  "optimum_finishes": false,
+  "optimum_moves": 120.0,
+  "won": [
+   true,
+   true
+  ],
+  "final_moves": [
+   4.0,
+   4.0
+  ],
+  "settled": [
+   50,
+   25
+  ],
+  "example_path": [
+   1,
+   8,
+   23,
+   29,
+   30
+  ]
+ },
+ {
+  "board": "Board-30-loopy",
+  "variant": "Brief + naive bonus",
+  "bfs": 4,
+  "optimum_finishes": false,
+  "optimum_moves": 120.0,
+  "won": [
+   true,
+   true
+  ],
+  "final_moves": [
+   4.0,
+   4.0
+  ],
+  "settled": [
+   75,
+   25
+  ],
+  "example_path": [
+   1,
+   8,
+   23,
+   29,
+   30
+  ]
+ }
+]

@@ -17,7 +17,7 @@ from dicerl.env import DiceBoardEnv, Rewards
 from dicerl.agents import ALGORITHMS, EpsilonSchedule
 from dicerl.train import train, evaluate, convergence_episode, run_episode
 from dicerl.planning import bfs_shortest, value_iteration, greedy_rollout
-from dicerl import plots
+from dicerl import console, plots
 import matplotlib.pyplot as plt
 
 SEEDS = 10
@@ -159,8 +159,9 @@ def write_table(rows, out):
     for b, res in out.items():
         L.append(f"- **{b}**: BFS shortest = {res['bfs']['rolls']} rolls; reward-optimal policy = "
                  f"{res['optimal']['moves']} moves, return {res['optimal']['return']:.0f}")
-    (ROOT / f"results/core_table{TAG}.md").write_text("\n".join(L) + "\n")
-    print("\n".join(L))
+    (ROOT / f"results/core_table{TAG}.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    print()
+    console.show("\n".join(L))
 
 
 if __name__ == "__main__":
